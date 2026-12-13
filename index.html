@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>증상 기반 맞춤형 건강 정보 및 의료기관·약국 이용안내</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-text: #b91c1c;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #f59e0b;
+      --yellow-text: #b45309;
+      --green-bg: #f0fdf4;
+      --green-border: #22c55e;
+      --green-text: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #0f172a;
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 660px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 32px;
+      margin-top: 12px;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .badge-top {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 24px;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 25%;
+      transition: width 0.3s ease;
+    }
+
+    .question-box {
+      margin-bottom: 24px;
+    }
+
+    .question-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .question-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-option {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn-option:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .btn-option.danger-opt:hover {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .btn-option span {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-yes-no {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-yes-no button {
+      flex: 1;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-yes:hover {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .btn-no:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .result-banner {
+      padding: 20px;
+      border-radius: 16px;
+      border-left: 6px solid;
+      margin-bottom: 18px;
+    }
+
+    .level-red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+    .level-red .result-level { color: var(--red-text); }
+
+    .level-yellow {
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+    }
+    .level-yellow .result-level { color: var(--yellow-text); }
+
+    .level-green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+    .level-green .result-level { color: var(--green-text); }
+
+    .result-level {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .summary-card {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 13px;
+      color: #1e293b;
+    }
+
+    .summary-item {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid #e0e7ff;
+    }
+
+    .summary-label {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .info-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .info-card li {
+      margin-bottom: 6px;
+    }
+
+    .med-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .med-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .med-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .med-price {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .med-detail {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .tag-cvs {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .link-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-link {
+      flex: 1;
+      min-width: 200px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    .btn-link:hover {
+      background: #1e293b;
+    }
+
+    .btn-link.secondary-link {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .btn-link.secondary-link:hover {
+      background: #bae6fd;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .disclaimer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 520px) {
+      .option-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge-top">창의융합 보건·정보 프로젝트</div>
+      <h1>맞춤형 건강 정보 및 이용안내</h1>
+      <p class="subtitle">증상 확인을 통해 적정 의료기관 방문과 일반의약품 정보를 안내합니다.</p>
+    </div>
+
+    <div id="progressArea" class="progress-wrap" style="display:none;">
+      <div class="progress-text">
+        <span id="stepLabel">1단계 / 4단계</span>
+        <span id="stepPercent">25%</span>
+      </div>
+      <div
+        id="progressBar"
+        class="progress-bar"
+        role="progressbar"
+        aria-label="문진 진행률"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="25"
+      >
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="appContent" aria-live="polite"></div>
+
+    <div class="disclaimer">
+      ※ 본 프로그램은 의학적 진단이나 처방을 대신하지 않으며, 적정 의료기관 이용과 일반의약품 선택을 돕기 위한 참고용 안내 도구입니다. 증상이 심하거나 호전되지 않으면 반드시 의사·약사와 상담하세요.
+    </div>
+  </div>
+
+  <script>
+    const symptomDB = {
+      fever: {
+        name: "발열 · 몸살 통증",
+        redFlagQuestion: "39℃ 이상의 고열이 지속되거나, 의식이 흐려지고 숨쉬기가 힘든 증상이 있나요? (단, 항암 치료 등 면역저하 상태라면 미열이라도 응급 진료 대상이 될 수 있습니다.)",
+        redFlagFollowUp: {
+          question: "현재 체온과 의식·호흡 상태를 조금 더 자세히 확인해 주세요.",
+          options: [
+            {
+              label: "39℃ 이상 고열이 해열제에도 안 떨어지거나, 의식 저하·호흡곤란·경련이 있다",
+              desc: "즉시 응급 처치가 필요한 위험 징후에 해당합니다.",
+              level: "red"
+            },
+            {
+              label: "38~39℃ 안팎의 열이 나고 몸살이 심하지만, 의식은 명료하고 숨쉬기는 괜찮다",
+              desc: "응급실보다는 외래 진료(내과·가정의학과)로 원인 확인이 권장됩니다.",
+              level: "yellow"
+            },
+            {
+              label: "37.5~38℃ 정도의 미열 수준이고, 컨디션 저하가 심하지 않다",
+              desc: "기저질환·복약 주의 여부를 추가로 확인해 안내해 드립니다.",
+              level: "green"
+            }
+          ]
+        },
+        subQuestion: "열이 나면서 근육통, 오한, 목 따가움(인후통) 같은 증상이 함께 있나요?",
+        department: "내과 또는 가정의학과 (소아의 경우 소아청소년과)",
+        selfCare: [
+          "미지근한 물을 자주 마셔 탈수를 예방하고 충분히 휴식하세요.",
+          "실내 온도와 습도를 쾌적하게 유지하고 땀에 젖은 옷은 바로 갈아입으세요.",
+          "면역저하자(항암 치료 중 등)는 미열(37.5℃ 이상 등)만 있어도 주치의 또는 병원 지침에 따라 빠르게 진료받으세요.",
+          "해열제는 정해진 복용 간격(보통 4~6시간)을 지켜 중복 복용하지 않도록 주의하세요."
+        ],
+        medicines: [
+          {
+            name: "아세트아미노펜 단일제 (예: 타이레놀정 500mg 등)",
+            price: "약 3,000원 ~ 4,000원 (10정 기준)",
+            desc: "위장 부담이 비교적 적은 해열·진통제입니다. 음주 후에는 간 손상 위험이 있으므로 복용을 피해야 합니다.",
+            cvs: true,
+            cvsLabel: "✓ 야간·휴일 편의점 안전상비의약품 취급 품목 (아세트아미노펜 단일제 중심)"
+          },
+          {
+            name: "이부프로펜 계열 (예: 부루펜, 애드빌 등)",
+            price: "약 3,000원 ~ 4,500원 (10정 기준)",
+            desc: "해열과 함께 염증·근육통 완화에 도움을 줍니다. 위장장애가 있다면 식후 복용을 권장합니다.",
+            cvs: false
+          }
+        ]
+      },
+      cold: {
+        name: "기침 · 콧물 · 감기",
+        redFlagQuestion: "숨을 쉴 때 쌕쌕거리는 소리가 나거나, 가슴 통증·호흡곤란 증상이 있나요?",
+        redFlagFollowUp: {
+          question: "호흡 불편감과 가슴 통증의 정도를 선택해 주세요.",
+          options: [
+            {
+              label: "가만히 있어도 숨이 차고 말을 잇기 힘들며, 입술이 파래지거나 흉통이 심하다",
+              desc: "즉시 응급실 방문이 필요한 중증 호흡기 경고 신호입니다.",
+              level: "red"
+            },
+            {
+              label: "기침할 때 가슴이 뻐근하거나 쌕쌕거리는 천명음이 들려 진료가 필요하다",
+              desc: "기관지염·천식·폐렴 감별을 위해 외래 진료가 권장됩니다.",
+              level: "yellow"
+            },
+            {
+              label: "코가 막혀 답답하거나 기침할 때 목 주변이 살짝 따끔거리는 정도다",
+              desc: "추가 질문을 통해 자가 관리 또는 진료 필요 여부를 안내합니다.",
+              level: "green"
+            }
+          ]
+        },
+        subQuestion: "맑은 콧물, 재채기, 코막힘이나 가벼운 목 간지러움 증상이 있나요?",
+        department: "이비인후과 또는 내과",
+        selfCare: [
+          "따뜻한 물을 수시로 마셔 호흡기 점막이 건조해지지 않게 관리하세요.",
+          "생리식염수로 코 세척을 하거나 가습기를 사용하면 코막힘 완화에 도움이 됩니다.",
+          "코감기약 복용 후 졸음이 올 수 있으므로 집중이 필요한 활동 시 주의하세요."
+        ],
+        medicines: [
+          {
+            name: "약국 종합감기약 · 코감기약 (예: 약국 판매 감기약·코감기약)",
+            price: "약 3,000원 ~ 5,000원 (10정/포 기준)",
+            desc: "콧물, 코막힘, 기침 등 증상에 맞춰 약사와 상담 후 선택하세요. 다른 진통·해열제와 성분 중복을 확인해야 합니다.",
+            cvs: false
+          },
+          {
+            name: "해열·진통 보조제 (예: 타이레놀정 500mg 등)",
+            price: "약 3,000원 ~ 4,000원 (10정 기준)",
+            desc: "감기에 동반된 발열이나 인후통·몸살 완화에 활용될 수 있습니다.",
+            cvs: true,
+            cvsLabel: "✓ 야간·휴일 편의점 안전상비의약품 취급 품목 (아세트아미노펜 단일제 중심)"
+          }
+        ]
+      },
+      stomach: {
+        name: "소화불량 · 속쓰림",
+        redFlagQuestion: "배를 눌렀다 뗄 때 극심한 통증이 있거나, 검은 변·구토가 있나요? 또한 명치 통증과 함께 식은땀이 나거나 왼쪽 어깨·팔·턱으로 퍼지는 통증이 있나요?",
+        redFlagFollowUp: {
+          question: "복통의 강도와 동반 증상을 구체적으로 선택해 주세요.",
+          options: [
+            {
+              label: "배를 못 만질 정도로 극심하게 아프거나, 검은 변·피 섞인 구토·식은땀·방사통이 있다",
+              desc: "급성 복증이나 심장성 통증 배제를 위해 즉시 응급실 평가가 필요합니다.",
+              level: "red"
+            },
+            {
+              label: "구토가 1~2회 있었거나 특정 부위(우하복부·명치 등) 통증이 계속 신경 쓰인다",
+              desc: "의사의 신체 진찰 및 검사를 위해 외래 진료 방문이 권장됩니다.",
+              level: "yellow"
+            },
+            {
+              label: "메스꺼움이나 명치 쓰림이 있지만 일상생활이 가능할 정도로 가볍다",
+              desc: "기간 및 복약 주의사항 확인 후 맞춤 안내를 진행합니다.",
+              level: "green"
+            }
+          ]
+        },
+        subQuestion: "식사 후 속이 더부룩하고 체한 느낌이 있거나, 가벼운 속쓰림 증상이 있나요?",
+        department: "소화기내과 또는 내과 (흉통·방사통 동반 시 순환기내과·응급실 확인)",
+        selfCare: [
+          "증상이 가라앉을 때까지 기름지거나 맵고 짠 음식, 카페인 섭취를 중단하세요.",
+          "식사 후 바로 눕지 말고 가볍게 걷거나 휴식하며 소화를 돕는 것이 좋습니다.",
+          "명치 통증이 심장 관련 방사통과 구별되지 않거나 식은땀·가슴 압박감이 동반되면 즉시 진료받으세요."
+        ],
+        medicines: [
+          {
+            name: "안전상비의약품 소화제 (베아제정, 닥터베아제정, 훼스탈골드정, 훼스탈플러스정)",
+            price: "약 3,500원 ~ 5,000원 (포장 단위별 상이)",
+            desc: "과식이나 소화불량 완화에 쓰이는 소화제입니다. 편의점 안전상비의약품 소화제는 위 4종이 해당하며, 약국에서도 상담·구매할 수 있습니다.",
+            cvs: true,
+            cvsLabel: "✓ 편의점 안전상비의약품 소화제 해당 품목 (베아제정·닥터베아제정·훼스탈골드정·훼스탈플러스정)"
+          },
+          {
+            name: "약국 제산제 · 위장약 (예: 개비스콘, 알마겔 등)",
+            price: "약 4,500원 ~ 6,500원 (4포~10포 기준)",
+            desc: "위산을 중화하고 위 점막을 보호하여 속쓰림과 신물 올라옴 완화에 도움을 줍니다.",
+            cvs: false
+          }
+        ]
+      },
+      headache: {
+        name: "두통 · 머리 지끈거림",
+        redFlagQuestion: "망치로 맞은 듯 갑자기 극심한 두통이 시작되었거나, 한쪽 팔다리 마비·말 어눌함·발열과 목 뻣뻣함이 있나요?",
+        redFlagFollowUp: {
+          question: "두통의 시작 양상과 신경학적 증상 여부를 확인해 주세요.",
+          options: [
+            {
+              label: "갑자기 벼락 치듯 극심해졌거나, 마비·발음 어눌함·시야 이상·고열과 목 뻣뻣함이 있다",
+              desc: "뇌혈관·중추신경계 응급 질환 감별을 위해 즉시 응급실로 가야 합니다.",
+              level: "red"
+            },
+            {
+              label: "평소 겪던 두통보다 강도가 세고 구역감이 동반되어 진료를 받아보고 싶다",
+              desc: "정확한 감별 진단을 위해 신경과·내과 외래 진료가 권장됩니다.",
+              level: "yellow"
+            },
+            {
+              label: "피로·수면 부족 후 머리가 뻐근하거나 뒷목이 뭉친 느낌이 주된 증상이다",
+              desc: "추가 안전 확인 후 초기 관리 및 진통제 안내를 도와드립니다.",
+              level: "green"
+            }
+          ]
+        },
+        subQuestion: "피로나 스트레스, 수면 부족 후에 머리가 무겁고 지끈거리는 증상이 있나요?",
+        department: "신경과 또는 내과",
+        selfCare: [
+          "스마트폰과 모니터 화면을 잠시 멀리하고 어둡고 조용한 곳에서 눈을 감고 휴식하세요.",
+          "목과 어깨 주변 근육을 가볍게 스트레칭해 긴장성 두통을 완화하세요.",
+          "진통제를 주 2~3회 이상 습관적으로 복용하면 약물과용두통이 생길 수 있으므로 주의하세요."
+        ],
+        medicines: [
+          {
+            name: "아세트아미노펜 단일제 (예: 타이레놀정 500mg 등)",
+            price: "약 3,000원 ~ 4,000원 (10정 기준)",
+            desc: "긴장성 두통이나 가벼운 통증 완화에 쓰이는 해열·진통제입니다.",
+            cvs: true,
+            cvsLabel: "✓ 야간·휴일 편의점 안전상비의약품 취급 품목 (아세트아미노펜 단일제 중심)"
+          },
+          {
+            name: "약국 소염진통제 · 복합진통제 (예: 탁센, 이지엔6 등)",
+            price: "약 3,000원 ~ 4,500원 (10캡슐 기준)",
+            desc: "증상 양상에 따라 약사와 상담하여 선택할 수 있는 약국 일반의약품입니다. (편의점 안전상비의약품 해열진통제는 아세트아미노펜 단일제 중심입니다.)",
+            cvs: false
+          }
+        ]
+      }
+    };
+
+    let state = {
+      step: 0,
+      selectedSymptom: null,
+      isRedFlag: false,
+      redFlagDetailNote: "",
+      forceYellowFromRedCheck: false,
+      hasSubSymptom: true,
+      hasRiskFactor: false,
+      needsHospital: false
+    };
+
+    const appContent = document.getElementById("appContent");
+    const progressArea = document.getElementById("progressArea");
+    const stepLabel = document.getElementById("stepLabel");
+    const stepPercent = document.getElementById("stepPercent");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+
+    function updateProgress(current, total) {
+      if (current === 0 || current > total) {
+        progressArea.style.display = "none";
+        return;
+      }
+      progressArea.style.display = "block";
+      const displayStep = current === 2.5 ? 2 : current;
+      const pct = current === 2.5 ? 60 : Math.round((displayStep / total) * 100);
+      stepLabel.textContent = current === 2.5 ? `2-1단계 / ${total}단계 (추가 확인)` : `${displayStep}단계 / ${total}단계`;
+      stepPercent.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      progressBar.setAttribute("aria-valuenow", String(pct));
+    }
+
+    function renderSummaryCard(levelLabel) {
+      const data = symptomDB[state.selectedSymptom];
+      let redText = "응급 경고 징후 없음";
+      if (state.isRedFlag) {
+        redText = "응급 경고 징후 확인됨";
+      } else if (state.redFlagDetailNote) {
+        redText = `추가 확인: ${state.redFlagDetailNote}`;
+      }
+      const subText = state.hasSubSymptom ? "전형적 초기 증상 있음" : "다른 양상·악화 경향";
+      const riskText = state.hasRiskFactor ? "3일 이상·기저질환·복약주의 해당" : "해당 없음";
+
+      return `
+        <div class="summary-card">
+          <h3>📋 약국·진료 제출용 증상 요약 카드</h3>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">선택 주 증상</span>
+              <strong>${data.name}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">안내 수준</span>
+              <strong>${levelLabel}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">위험 신호·세부 증상</span>
+              <strong>${redText} / ${subText}</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">기간·복약 주의사항</span>
+              <strong>${riskText}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFacilityLinks(isEmergency) {
+      if (isEmergency) {
+        return `
+          <div class="link-group">
+            <a class="btn-link" href="https://www.e-gen.or.kr" target="_blank" rel="noopener noreferrer">
+              🚨 응급의료포털(E-Gen) 응급실 찾기
+            </a>
+          </div>
+        `;
+      }
+      return `
+        <div class="link-group">
+          <a class="btn-link" href="https://www.pharm114.or.kr" target="_blank" rel="noopener noreferrer">
+            💊 휴일지킴이약국 찾기
+          </a>
+          <a class="btn-link secondary-link" href="https://www.e-gen.or.kr" target="_blank" rel="noopener noreferrer">
+            🏥 응급의료포털(E-Gen) 병·의원·약국 찾기
+          </a>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateProgress(state.step, 4);
+
+      if (state.step === 0) {
+        appContent.innerHTML = `
+          <div class="question-box">
+            <div class="question-title">어떤 도움이 필요하신가요?</div>
+            <p class="question-desc">
+              현재 겪고 있는 증상에 대해 몇 가지 질문에 답하시면, <strong>응급실 방문 필요 여부</strong>와 <strong>추천 진료과</strong>, 그리고 경증일 경우 <strong>약국에서 구매 가능한 일반의약품과 예상 가격대</strong>를 안내해 드립니다.
+            </p>
+            <div class="info-card">
+              <h3>이용 안내 기준 (3단계 분류)</h3>
+              <ul>
+                <li><strong style="color:#b91c1c;">적색(긴급):</strong> 응급 경고 징후 발견 시 즉시 119 및 응급의료기관 안내</li>
+                <li><strong style="color:#b45309;">황색(진료 권장):</strong> 증상 지속·기저질환·복약 주의 요인 시 외래 진료과 안내</li>
+                <li><strong style="color:#15803d;">녹색(초기 관리):</strong> 가벼운 초기 증상 시 생활 수칙 및 약국 일반의약품 안내</li>
+              </ul>
+            </div>
+            <button type="button" class="btn-primary" onclick="goToStep(1)">증상 확인 시작하기</button>
+          </div>
+        `;
+      } else if (state.step === 1) {
+        appContent.innerHTML = `
+          <div class="question-box">
+            <div class="question-title">1. 현재 가장 불편한 주 증상은 무엇인가요?</div>
+            <p class="question-desc">가장 먼저 해결하고 싶은 대표 증상 한 가지를 선택해 주세요.</p>
+            <div class="option-grid">
+              <button type="button" class="btn-option" onclick="selectSymptom('fever')">
+                🌡️ 발열 · 몸살 통증
+                <span>열이 나거나 온몸이 쑤심</span>
+              </button>
+              <button type="button" class="btn-option" onclick="selectSymptom('cold')">
+                🤧 기침 · 콧물 · 감기
+                <span>코막힘, 재채기, 목 아픔</span>
+              </button>
+              <button type="button" class="btn-option" onclick="selectSymptom('stomach')">
+                🤢 소화불량 · 속쓰림
+                <span>체한 느낌, 더부룩함, 명치 통증</span>
+              </button>
+              <button type="button" class="btn-option" onclick="selectSymptom('headache')">
+                🤕 두통 · 머리 지끈거림
+                <span>머리가 무겁거나 지끈거림</span>
+              </button>
+            </div>
+          </div>
+          <div class="nav-footer">
+            <button type="button" class="btn-secondary" onclick="goToStep(0)">처음으로</button>
+          </div>
+        `;
+      } else if (state.step === 2) {
+        const data = symptomDB[state.selectedSymptom];
+        appContent.innerHTML = `
+          <div class="question-box">
+            <div class="question-title">2. [응급 신호 확인] 아래 증상이 있나요?</div>
+            <p class="question-desc" style="color:#b91c1c; font-weight:600;">
+              "${data.redFlagQuestion}"
+            </p>
+            <div class="btn-yes-no">
+              <button type="button" class="btn-yes" onclick="answerRedFlag(true)">예, 있습니다</button>
+              <button type="button" class="btn-no" onclick="answerRedFlag(false)">아니요, 없습니다</button>
+            </div>
+          </div>
+          <div class="nav-footer">
+            <button type="button" class="btn-secondary" onclick="goToStep(1)">이전 단계</button>
+          </div>
+        `;
+      } else if (state.step === 2.5) {
+        const data = symptomDB[state.selectedSymptom];
+        const followUp = data.redFlagFollowUp;
+        appContent.innerHTML = `
+          <div class="question-box">
+            <div class="question-title">2-1. [추가 확인] 증상의 정도를 더 자세히 알려주세요</div>
+            <p class="question-desc" style="color:#0f172a; font-weight:600;">
+              ${followUp.question}
+            </p>
+            <div class="option-list">
+              ${followUp.options.map((opt, idx) => `
+                <button type="button" class="btn-option ${opt.level === 'red' ? 'danger-opt' : ''}" onclick="answerRedFlagDetail(${idx})">
+                  ${opt.label}
+                  <span>${opt.desc}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="nav-footer">
+            <button type="button" class="btn-secondary" onclick="goToStep(2)">이전 단계</button>
+          </div>
+        `;
+      } else if (state.step === 3) {
+        const data = symptomDB[state.selectedSymptom];
+        appContent.innerHTML = `
+          <div class="question-box">
+            <div class="question-title">3. [세부 증상 확인] 이런 증상이 있나요?</div>
+            <p class="question-desc" style="font-size:16px; color:#0f172a; font-weight:600;">
+              "${data.subQuestion}"
+            </p>
+            <div class="option-list">
+              <button type="button" class="btn-option" onclick="answerSubSymptom(true)">
+                예, 비슷한 초기 증상이 있습니다
+                <span>가벼운 불편감이 시작된 상태입니다.</span>
+              </button>
+              <button type="button" class="btn-option" onclick="answerSubSymptom(false)">
+                아니요, 양상이 다르거나 통증이 점점 심해집니다
+                <span>단순 초기 증상과 다른 양상입니다.</span>
+              </button>
+            </div>
+          </div>
+          <div class="nav-footer">
+            <button type="button" class="btn-secondary" onclick="goToStep(state.redFlagDetailNote ? 2.5 : 2)">이전 단계</button>
+          </div>
+        `;
+      } else if (state.step === 4) {
+        appContent.innerHTML = `
+          <div class="question-box">
+            <div class="question-title">4. [복약 안전 및 기간 확인] 아래 항목에 해당하나요?</div>
+            <p class="question-desc">안전한 약국 일반의약품 안내를 위해 반드시 확인이 필요한 질문입니다.</p>
+            <div class="info-card">
+              <ul>
+                <li>증상이 <strong>3일 이상</strong> 지속되었거나 점점 악화되고 있다.</li>
+                <li>특정 <strong>약물 알레르기</strong>가 있거나, 현재 복용 중인 처방약이 있다.</li>
+                <li>간·신장 질환, 심한 위장장애, 면역저하 상태이거나 임신·수유 중이다.</li>
+              </ul>
+            </div>
+            <div class="btn-yes-no">
+              <button type="button" class="btn-yes" onclick="answerSafety(true)">예, 해당합니다</button>
+              <button type="button" class="btn-no" onclick="answerSafety(false)">아니요, 해당 없습니다</button>
+            </div>
+          </div>
+          <div class="nav-footer">
+            <button type="button" class="btn-secondary" onclick="goToStep(3)">이전 단계</button>
+          </div>
+        `;
+      } else if (state.step === 5) {
+        renderResult();
+      }
+    }
+
+    function goToStep(step) {
+      state.step = step;
+      render();
+    }
+
+    function selectSymptom(key) {
+      state.selectedSymptom = key;
+      state.isRedFlag = false;
+      state.redFlagDetailNote = "";
+      state.forceYellowFromRedCheck = false;
+      state.step = 2;
+      render();
+    }
+
+    function answerRedFlag(isYes) {
+      if (isYes) {
+        state.step = 2.5;
+      } else {
+        state.isRedFlag = false;
+        state.redFlagDetailNote = "";
+        state.forceYellowFromRedCheck = false;
+        state.step = 3;
+      }
+      render();
+    }
+
+    function answerRedFlagDetail(optionIdx) {
+      const data = symptomDB[state.selectedSymptom];
+      const chosen = data.redFlagFollowUp.options[optionIdx];
+
+      if (chosen.level === "red") {
+        state.isRedFlag = true;
+        state.redFlagDetailNote = "중증 위험 징후 확인";
+        state.step = 5;
+      } else if (chosen.level === "yellow") {
+        state.isRedFlag = false;
+        state.forceYellowFromRedCheck = true;
+        state.redFlagDetailNote = "중등도 증상 (외래 진료 권장)";
+        state.step = 3;
+      } else {
+        state.isRedFlag = false;
+        state.forceYellowFromRedCheck = false;
+        state.redFlagDetailNote = "경미한 초기 양상";
+        state.step = 3;
+      }
+      render();
+    }
+
+    function answerSubSymptom(isYes) {
+      state.hasSubSymptom = isYes;
+      state.step = 4;
+      render();
+    }
+
+    function answerSafety(hasRisk) {
+      state.hasRiskFactor = hasRisk;
+      state.needsHospital = hasRisk || !state.hasSubSymptom || state.forceYellowFromRedCheck;
+      state.step = 5;
+      render();
+    }
+
+    function renderResult() {
+      const data = symptomDB[state.selectedSymptom];
+
+      if (state.isRedFlag) {
+        appContent.innerHTML = `
+          <div class="result-banner level-red">
+            <div class="result-level">적색 경고 · 즉시 응급의료기관 이용 권장</div>
+            <div class="result-title">즉시 119에 연락하거나 가까운 응급실로 이동하세요</div>
+            <p style="font-size:14px;">선택하신 증상에는 빠른 의학적 처치가 필요한 위험 신호가 포함되어 있습니다. 자가 복약으로 시간을 지체하지 마세요.</p>
+          </div>
+
+          ${renderSummaryCard("적색(긴급·응급실)")}
+          ${renderFacilityLinks(true)}
+
+          <div class="info-card">
+            <h3>응급실 이동 전 행동 요령</h3>
+            <ul>
+              <li>혼자 직접 운전하지 말고 <strong>119 구급대</strong> 또는 보호자의 도움을 받으세요.</li>
+              <li>의식이 흐려지거나 구토할 수 있으므로 물이나 음식, 약을 억지로 삼키지 마세요.</li>
+              <li>평소 복용 중인 약 봉투나 기저질환 메모가 있다면 함께 지참하세요.</li>
+            </ul>
+          </div>
+
+          <button type="button" class="btn-primary" onclick="resetApp()">처음부터 다시 확인하기</button>
+        `;
+        return;
+      }
+
+      if (state.needsHospital) {
+        appContent.innerHTML = `
+          <div class="result-banner level-yellow">
+            <div class="result-level">황색 안내 · 병의원 외래 진료 권장</div>
+            <div class="result-title">추천 진료과: ${data.department}</div>
+            <p style="font-size:14px;">증상 강도·지속 기간이나 기저질환·복약 주의 요인 때문에 일반의약품 자가 복용보다 의사의 진료를 먼저 받는 것이 안전합니다.</p>
+          </div>
+
+          ${renderSummaryCard("황색(외래 진료 권장)")}
+          ${renderFacilityLinks(false)}
+
+          <div class="info-card">
+            <h3>병원 방문 전 준비 체크리스트</h3>
+            <ul>
+              <li>증상이 시작된 시점과 가장 심해지는 시간대 메모하기</li>
+              <li>최근 복용한 약 이름이나 알레르기·기저질환 이력 정리하기</li>
+              <li>진료 대기 전까지 아래 기본 생활 관리 수칙 지키기</li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <h3>내원 전 기본 생활 관리 수칙</h3>
+            <ul>
+              ${data.selfCare.map(item => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+
+          <button type="button" class="btn-primary" onclick="resetApp()">처음부터 다시 확인하기</button>
+        `;
+        return;
+      }
+
+      appContent.innerHTML = `
+        <div class="result-banner level-green">
+          <div class="result-level">녹색 안내 · 초기 생활 관리 및 약국 이용 가능</div>
+          <div class="result-title">약국에서 약사 상담 후 일반의약품 구매가 가능합니다</div>
+          <p style="font-size:14px;">현재 응급 경고 징후나 복약 주의 요인이 없는 초기 증상 단계입니다. 아래 참고 정보를 확인하고 약사 상담 후 이용해 보세요.</p>
+        </div>
+
+        ${renderSummaryCard("녹색(초기 관리·약국)")}
+        ${renderFacilityLinks(false)}
+
+        <div class="info-card">
+          <h3>💊 약국 구매 가능 일반의약품 및 예상 가격대</h3>
+          <p style="font-size:12px; color:#64748b; margin-bottom:10px;">
+            * 약국 자율가격제에 따라 실제 판매 가격은 약국 및 포장 단위에 따라 다를 수 있습니다.
+          </p>
+          ${data.medicines.map(med => `
+            <div class="med-item">
+              <div class="med-header">
+                <span class="med-name">${med.name}</span>
+                <span class="med-price">${med.price}</span>
+              </div>
+              <div class="med-detail">${med.desc}</div>
+              ${med.cvs ? `<span class="tag-cvs">${med.cvsLabel}</span>` : ""}
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="info-card">
+          <h3>🏡 증상 완화를 위한 생활 관리 수칙</h3>
+          <ul>
+            ${data.selfCare.map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3>🏥 이런 경우 병의원(${data.department})을 방문하세요</h3>
+          <ul>
+            <li>일반의약품 복용 후 <strong>2~3일이 지나도 증상이 호전되지 않을 때</strong></li>
+            <li>고열이 나거나 새로운 통증·이상 증상이 추가될 때</li>
+          </ul>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="resetApp()">처음부터 다시 확인하기</button>
+      `;
+    }
+
+    function resetApp() {
+      state = {
+        step: 0,
+        selectedSymptom: null,
+        isRedFlag: false,
+        redFlagDetailNote: "",
+        forceYellowFromRedCheck: false,
+        hasSubSymptom: true,
+        hasRiskFactor: false,
+        needsHospital: false
+      };
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
